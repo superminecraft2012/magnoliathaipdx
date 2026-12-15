@@ -1,9 +1,9 @@
 (function(){"use strict";
 // Dineably site notices: "what shows at time T". Pure functions: no clock, network or DOM.
-// Mirrors schema/reference/schedule_ref_1_1.py (vectors from make_vectors_1_1.py) (FORMATS.md sections 3 and 4). Version 1.1.0 (1.0.0 is component/dist/schedule-1.0.0.mjs, frozen).
+// Mirrors schema/reference/schedule_ref_1_1.py (vectors from make_vectors_1_1.py) (FORMATS.md sections 3 and 4). Version 1.1.1 source (VERSION constant stays "1.1.0"; 1.0.0 is component/dist/schedule-1.0.0.mjs, frozen).
 // Browser rule: the build strips the word "export" at the start of a line and nothing else.
 const SCHEMA = "dineably-notices/1";
-const VERSION = "1.1.0";
+const VERSION = "1.2.0";
 const TZ = "America/Los_Angeles";
 
 const ID_RE = /^[a-z0-9](?:[a-z0-9-]{0,58}[a-z0-9])?$/;
@@ -243,6 +243,7 @@ const own = (o, k) => (has(o, k) ? o[k] : undefined);
 const safeKey = (k) => String(k).slice(0, 40).replace(/[^A-Za-z0-9_.-]/g, "?");
 const vEnum = (list) => (v) => (typeof v === "string" && list.indexOf(v) >= 0 ? v : undefined);
 const vInt = (lo, hi) => (v) => (isInt(v) && v >= lo && v <= hi ? v : undefined);
+const vPx3 = (lo, hi) => (v) => (isNum(v) && v >= lo && v <= hi ? Math.round(v * 1000) / 1000 || 0 : undefined);   // 3 decimals: line_height, letter_spacing
 const vPx = (lo, hi) => (v) => (isNum(v) && v >= lo && v <= hi ? r2(v) : undefined);
 const vHex = (v) => (typeof v === "string" && HEX6_RE.test(v) ? v.toLowerCase() : undefined);
 const vHexA = (v) => (typeof v === "string" && HEX8_RE.test(v) ? v.toLowerCase() : undefined);
@@ -299,16 +300,16 @@ const vBorder = vBorderOf(8);
 const vAccent = vObj({ side: vEnum(["top", "bottom", "left"]), width: vPx(1, 8), color: vHexA }, ["side", "width", "color"]);
 const vIcon = vObj({ kind: vEnum(["square", "dot", "clock"]), size: vPx(4, 24), color: vHexA, gap: vPx(0, 24) }, ["kind"]);
 const vFooterRule = vObj({ width: vPx(1, 4), color: vHexA }, ["width", "color"]);
-const vFrame = vObj({ padding: vPx(0, 32), bg: vHex, border: vBorder }, []);
+const vFrame = vObj({ padding: vPx(0, 32), radius: vPx(0, 32), bg: vHex, border: vBorder }, []);
 const SUB_SPEC = {
   color: vHex, font: vFont, font_generic: vEnum(FONT_GENERIC), font_size: vPx(10, 36), font_size_desktop: vPx(10, 36), font_weight: vWeight,
-  font_style: vEnum(["normal", "italic"]), text_transform: vEnum(TRANSFORM), letter_spacing: vPx(-0.05, 0.5), line_height: vPx(1, 2),
+  font_style: vEnum(["normal", "italic"]), text_transform: vEnum(TRANSFORM), letter_spacing: vPx3(-0.05, 0.5), line_height: vPx3(1, 2),
   display: vEnum(["inline", "block"]), display_desktop: vEnum(["inline", "block"]),
 };
 const TITLE_SPEC = Object.assign({}, SUB_SPEC, { visible: vBool, font_size: vPx(10, 64), font_size_desktop: vPx(10, 64) });
 const BANNER_SPEC = {
   bg: vHex, fg: vHex, link: vHex, font: vFont, font_generic: vEnum(FONT_GENERIC), font_size: vPx(10, 36), font_size_desktop: vPx(10, 36), font_weight: vWeight,
-  font_style: vEnum(["normal", "italic"]), text_transform: vEnum(TRANSFORM), letter_spacing: vPx(-0.05, 0.5), line_height: vPx(1, 2), text_wrap: vEnum(["normal", "balance"]),
+  font_style: vEnum(["normal", "italic"]), text_transform: vEnum(TRANSFORM), letter_spacing: vPx3(-0.05, 0.5), line_height: vPx3(1, 2), text_wrap: vEnum(["normal", "balance"]),
   align: vEnum(["center", "left"]), breakpoint: vInt(480, 1440), padding: vPadding, padding_desktop: vPadding, safe_area: vBool,
   label_style: vObj(SUB_SPEC, []), text2_style: vObj(SUB_SPEC, []), label_gap: vPair32, border: vBorder, radius: vPx(0, 32), shadow: vShadow, accent: vAccent,
   max_width: vPx(200, 1400), max_width_desktop: vPx(200, 1400), card_position: vEnum(["left", "center", "right"]), inset: vPx(0, 48), inset_desktop: vPx(0, 48),
@@ -316,7 +317,7 @@ const BANNER_SPEC = {
   enter_easing: vEnum(EASINGS), close_style: vEnum(["text", "x"]), close_color: vHexA, link_style: vEnum(["underline", "button"]), class: vClass,
 };
 const POPUP_SPEC = {
-  bg: vHex, fg: vHex, accent: vHex, accent_fg: vHex, font: vFont, font_generic: vEnum(FONT_GENERIC), font_size: vPx(10, 36), breakpoint: vInt(480, 1440),
+  bg: vHex, fg: vHex, accent: vHex, accent_fg: vHex, align: vEnum(["left", "center"]), font: vFont, font_generic: vEnum(FONT_GENERIC), font_size: vPx(10, 36), breakpoint: vInt(480, 1440),
   title_style: vObj(TITLE_SPEC, []), text_style: vObj(SUB_SPEC, []), text2_style: vObj(SUB_SPEC, []), label_style: vObj(SUB_SPEC, []),
   radius: vPx(0, 32), max_width: vPx(240, 900), padding: vPadding, border: vBorder, shadow: vShadow, image_frame: vFrame,
   close_style: vEnum(["text", "x-inside", "x-box", "x-outside"]), close_bg: vHexA, close_fg: vHex, close_border: vBorderOf(4),
@@ -422,7 +423,59 @@ function resolved(n, day) {
   return r;
 }
 
-function explainAt(cfg, nowPT, path) {
+// ---------- emergency hide switch (1.2.0): a remote list can only REMOVE notices that are already due ----------
+const HIDE_SCHEMA = "dineably-notices-off/1";
+const HASH8_RE = /^[0-9a-f]{8}$/;
+function hideEntry(e) {
+  if (!isObj(e)) return "not an object";
+  if (!(typeof e.site === "string" && ID_RE.test(e.site))) return "bad site";
+  if (!(typeof e.id === "string" && (e.id === "*" || ID_RE.test(e.id)))) return "bad id";
+  const hash = has(e, "hash") ? e.hash : null;
+  if (hash !== null && !(typeof hash === "string" && HASH8_RE.test(hash))) return "bad hash";
+  const until = has(e, "until") ? e.until : null;
+  if (until !== null && !validNow(until)) return "bad until";
+  return { site: e.site, id: e.id, hash, until };
+}
+// Returns { ok, entries, errors }. ok false (entries []) means the whole file is ignored; a bad entry is skipped and the rest still apply.
+function validateHideList(doc) {
+  const out = { ok: false, entries: [], errors: [] };
+  try {
+    if (!isObj(doc)) { out.errors.push("not a JSON object"); return out; }
+    if (doc.schema !== HIDE_SCHEMA) { out.errors.push("schema must be " + HIDE_SCHEMA); return out; }
+    if (!Array.isArray(doc.hide)) { out.errors.push("hide must be a list"); return out; }
+    if (doc.hide.length > 500) { out.errors.push("more than 500 entries"); return out; }
+    out.ok = true;
+    doc.hide.forEach((e, i) => {
+      const r = hideEntry(e);
+      if (typeof r === "string") out.errors.push("entry " + i + ": " + r + " (skipped)");
+      else out.entries.push(r);
+    });
+  } catch (e) { return { ok: false, entries: [], errors: ["could not read the file"] }; }
+  return out;
+}
+// shown: resolved notices already chosen (caps applied). Returns { shown, hidden }; a hide never adds, reorders or promotes anything.
+function applyHide(shown, hideDoc, site, nowPT) {
+  try {
+    if (!Array.isArray(shown) || hideDoc === undefined || hideDoc === null || typeof site !== "string") return { shown, hidden: [] };
+    const v = validateHideList(hideDoc);
+    if (!v.ok || !v.entries.length) return { shown, hidden: [] };
+    const nowOk = validNow(nowPT);
+    const live = v.entries.filter((e) => e.site === site && (e.until === null || (nowOk && nowPT < e.until)));   // no usable clock: an entry with an end moment is not applied (show as scheduled)
+    if (!live.length) return { shown, hidden: [] };
+    const keep = [], hidden = [];
+    for (const r of shown) {
+      if (live.some((e) => (e.id === "*" || e.id === r.id) && (e.hash === null || e.hash === r.hash))) hidden.push({ id: r.id, reason: "remote-hide" });
+      else keep.push(r);
+    }
+    return { shown: keep, hidden };
+  } catch (e) { return { shown, hidden: [] }; }
+}
+
+function explainAt(cfg, nowPT, path, hideDoc) {
+  return explainCore(cfg, nowPT, path, hideDoc, nowPT);
+}
+
+function explainCore(cfg, nowPT, path, hideDoc, hideNowPT) {
   const out = { now: nowPT, path: normPath(path), shown: [], hidden: [], errors: [] };
   try {
     if (!validNow(nowPT)) { out.errors.push({ id: null, error: "bad now" }); return out; }
@@ -444,14 +497,19 @@ function explainAt(cfg, nowPT, path) {
       else if (popups.length < 1) popups.push(resolved(n, day)); else hide("cap-popup");
     }
     out.shown = banners.concat(popups);
+    if (hideDoc !== undefined && hideDoc !== null) {
+      const h = applyHide(out.shown, hideDoc, cfg.site, hideNowPT);
+      out.shown = h.shown;
+      for (const x of h.hidden) out.hidden.push(x);
+    }
   } catch (e) {
     return { now: nowPT, path: out.path, shown: [], hidden: [], errors: [{ id: null, error: "internal error" }] };
   }
   return out;
 }
 
-function activeAt(cfg, nowPT, path) {
-  return explainAt(cfg, nowPT, path === undefined ? "/" : path).shown;
+function activeAt(cfg, nowPT, path, hideDoc) {
+  return explainAt(cfg, nowPT, path === undefined ? "/" : path, hideDoc).shown;
 }
 
 function calendar(cfg, fromDate, days) {
@@ -505,11 +563,11 @@ function parsePreview(search) {
   return res;
 }
 
-function previewAt(cfg, preview, realNowPT, path) {
+function previewAt(cfg, preview, realNowPT, path, hideDoc) {
   try {
     path = path === undefined ? "/" : path;
-    if (!preview || !preview.active) return activeAt(cfg, realNowPT, path);
-    if (!preview.ids || !preview.ids.length) return activeAt(cfg, preview.date, path);
+    if (!preview || !preview.active) return activeAt(cfg, realNowPT, path, hideDoc);
+    if (!preview.ids || !preview.ids.length) return explainCore(cfg, preview.date, path, hideDoc, realNowPT).shown;   // the hide end moment is checked against the real time
     const v = validateConfig(cfg), out = [];
     if (!v.ok) return out;
     for (const n of v.notices) {
@@ -522,6 +580,7 @@ function previewAt(cfg, preview, realNowPT, path) {
       if (!hasWords(n, m.slice(0, 10))) continue;
       out.push(resolved(n, m.slice(0, 10)));
     }
+    if (hideDoc !== undefined && hideDoc !== null) return applyHide(out, hideDoc, cfg.site, realNowPT).shown;
     return out;
   } catch (e) { return []; }
 }
@@ -537,6 +596,7 @@ function pingPayload(cfg, r, opts) {
 // Browser part, version 1.1.0. Concatenated after schedule-1.1.mjs (exports stripped) inside one IIFE by build.mjs.
 // FORMATS.md sections 5 and 6. Never throws, never logs unless ?dn-debug=1.
 var TRACK_URL = "https://analytics.dineably.com/track";
+var HIDE_URL = "https://analytics.dineably.com/notices-off.json";   // fixed: not configurable from notices.json or the script tag
 var HEX = /^#[0-9a-fA-F]{6}$/, VAR = /^--[a-z0-9-]{1,40}$/;
 var SYSTEM_FONT = "system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif";
 
@@ -553,6 +613,7 @@ function main() {
   var cfg, site, st = {}, preview, stopped = false, mem = {}, pinged = {}, pendingPing = {};
   var root, topEl, botEl, styleEl, ro, offVars = [], curSig = null, offsetSet = false;
   var popup = null, popupDone = false, pending = null, timers = [];
+  var hide = { state: "unused", doc: null, updated: null, hidden: [], busy: false }, waitWhy = null;   // emergency hide switch (1.2.0)
   var looks = {};   // notice id -> { kind, look (banner fields), popup (popup fields) } after sanitising; nothing else ever reaches CSS
 
   function stop(e) {
@@ -561,7 +622,7 @@ function main() {
     try { if (ro) ro.disconnect(); } catch (x) { /* none */ }
     try { closePopup(true); } catch (x) { /* none */ }
     try { if (root && root.parentNode) root.parentNode.removeChild(root); if (styleEl && styleEl.parentNode) styleEl.parentNode.removeChild(styleEl); } catch (x) { /* none */ }
-    try { if (offsetSet) offVars.forEach(function (n) { de.style.removeProperty(n); }); de.removeAttribute("data-dn-active"); } catch (x) { /* none */ }
+    try { if (offsetSet) offVars.forEach(function (n) { de.style.removeProperty(n); }); de.removeAttribute("data-dn-active"); de.removeAttribute("data-dn-hidden"); } catch (x) { /* none */ }
   }
   function guard(f) { return function () { if (stopped) return; try { return f.apply(this, arguments); } catch (e) { stop(e); } }; }
 
@@ -697,7 +758,7 @@ function main() {
     // padding (4 values, safe area, content width of a top bar)
     var padExpr = function (p, m) {
       var l = p[3] + "px", r = p[1] + "px";
-      if (safe) { l = "calc(" + l + " + env(safe-area-inset-left,0px))"; r = "calc(" + r + " + env(safe-area-inset-right,0px))"; }
+      if (safe) { l = "max(" + l + ",env(safe-area-inset-left,0px))"; r = "max(" + r + ",env(safe-area-inset-right,0px))"; }
       if (top && m) { var h = "calc((100% - " + m + "px) / 2)"; l = "max(" + l + "," + h + ")"; r = "max(" + r + "," + h + ")"; }
       return p[0] + "px " + r + " " + p[2] + "px " + l;
     };
@@ -711,9 +772,9 @@ function main() {
     // width of a bottom card, its place
     var cardPos = en(L.card_position, ["left", "center", "right"]);
     if (!top) {
-      if (mw || mwD || cardPos) c += "width:100%;box-sizing:border-box;" + dec("max-width", (mw || "560") + "px");
-      if (mwD) dc += dec("max-width", mwD + "px");
-      if (cardPos) c += "align-self:" + (cardPos === "left" ? "flex-start" : cardPos === "right" ? "flex-end" : "center") + ";";
+      if (mw || mwD || cardPos) c += "width:100%;box-sizing:border-box;align-self:center;" + (mw ? dec("max-width", mw + "px") : "");
+      if (cardPos) dc += "align-self:" + (cardPos === "left" ? "flex-start" : cardPos === "right" ? "flex-end" : "center") + ";" + dec("max-width", (mwD || mw || "560") + "px");
+      else if (mwD) dc += dec("max-width", mwD + "px");
     }
     // words
     body += dec("font-size", px(L.font_size, 10, 36)) + dec("font-weight", wt(L.font_weight)) + dec("font-style", en(L.font_style, STY)) + dec("text-transform", en(L.text_transform, TT)) +
@@ -734,6 +795,7 @@ function main() {
     if (isObj(L.icon) && en(L.icon.kind, ["square", "dot", "clock"])) {
       var sz = px(L.icon.size, 4, 24) || "8px", gp = nm(L.icon.gap, 0, 24); if (gp === null) gp = "8";
       out += rule(A + " .dn-icon", dec("width", sz) + dec("height", sz) + dec("margin-right", (+gp - 8) + "px") + dec("color", c8(L.icon.color)));
+      out += rule(A + " .dn-icon.dn-icon-in", dec("margin-right", gp + "px"));
     }
     // links
     var lk = c6(L.link) || c6(L.fg);
@@ -756,8 +818,8 @@ function main() {
       if (ins !== null || insD !== null || safe) {
         var B = "#dineably-notices .dn-bot.dn-b-" + id;
         var ib = function (v) {
-          return dec("left", safe ? "calc(" + v + "px + env(safe-area-inset-left,0px))" : v + "px") + dec("right", safe ? "calc(" + v + "px + env(safe-area-inset-right,0px))" : v + "px") +
-            dec("bottom", safe ? "calc(" + v + "px + env(safe-area-inset-bottom,0px))" : v + "px");
+          return dec("left", safe ? "max(" + v + "px,env(safe-area-inset-left,0px))" : v + "px") + dec("right", safe ? "max(" + v + "px,env(safe-area-inset-right,0px))" : v + "px") +
+            dec("bottom", safe ? "max(" + v + "px,env(safe-area-inset-bottom,0px))" : v + "px");
         };
         out += rule(B, ib(ins === null ? "12" : ins));
         if (insD !== null) out += "@media (min-width:" + bp + "px){" + rule(B, ib(insD)) + "}";
@@ -787,13 +849,13 @@ function main() {
     out += rule(B, bd);
     if (bcol && lightColor(bcol)) out += rule(B + " .dn-hint", "color:rgba(17,24,39,.85);");
     var pd = pad4(P.padding);
-    c += dec("background", c6(P.bg)) + dec("color", fg) + dec("font-family", fam(P.font, P.font_generic), 1) + dec("font-size", px(P.font_size, 12, 28)) + dec("border-radius", px(P.radius, 0, 32)) +
+    c += dec("background", c6(P.bg)) + dec("color", fg) + dec("font-family", fam(P.font, P.font_generic), 1) + dec("font-size", px(P.font_size, 10, 36)) + dec("border-radius", px(P.radius, 0, 32)) +
       dec("max-width", px(P.max_width, 240, 900)) + (pd ? dec("padding", plain(pd)) : "") + dec("border", border(P.border)) + dec("box-shadow", shadow(P.shadow, SH_POPUP));
     if (center) c += "text-align:center;";
     if (cs === "x-outside") c += "overflow:visible;max-height:none;";
     out += rule(G, c);
     if (fg) out += rule(G + " .dn-title," + G + " .dn-text," + G + " .dn-text2," + G + " .dn-line-label," + G + " .dn-close", dec("color", fg));
-    if (px(P.font_size, 12, 28)) out += rule(G + " .dn-text," + G + " .dn-text2", dec("font-size", px(P.font_size, 12, 28)));
+    if (px(P.font_size, 10, 36)) out += rule(G + " .dn-text," + G + " .dn-text2", dec("font-size", px(P.font_size, 10, 36)));
     // title (visible or for screen readers only), words, second line, line labels
     var ts = isObj(P.title_style) ? P.title_style : null, hide = ts && ts.visible === false;
     out += rule(G + " .dn-title", subBase(ts) + (hide ? HIDDEN : "") + ((cs === "x-inside" || cs === "x-box") && !hide ? "padding-right:40px;" : ""));
@@ -801,7 +863,7 @@ function main() {
     dsk += rule(G + " .dn-title", subDesk(ts)) + rule(G + " .dn-text", subDesk(P.text_style)) + rule(G + " .dn-text2", subDesk(P.text2_style)) + rule(G + " .dn-line-label", subDesk(P.label_style));
     if (isObj(P.image_frame)) {
       var f = P.image_frame;
-      out += rule(G + " .dn-img", dec("padding", px(f.padding, 0, 32)) + dec("background", c8(f.bg)) + dec("border", border(f.border)));
+      out += rule(G + " .dn-img", dec("padding", px(f.padding, 0, 32)) + dec("background", c8(f.bg)) + dec("border", border(f.border)) + dec("border-radius", px(f.radius, 0, 32)));
     }
     // close button
     var cbg = c8(P.close_bg), cfg = c6(P.close_fg), cbd = isObj(P.close_border) && px(P.close_border.width, 0, 4) !== null && c8(P.close_border.color) ? px(P.close_border.width, 0, 4) + " solid " + c8(P.close_border.color) : null;
@@ -851,14 +913,14 @@ function main() {
       I + ".dn-body{flex:1 1 auto;min-width:0;font-size:15px;line-height:1.45}" +
       I + ".dn-text2{display:block}" +
       I + ".dn-icon{display:block;flex:none;box-sizing:border-box;width:8px;height:8px;margin-right:0}" +
-      I + ".dn-icon-square,#dineably-notices .dn-icon-dot{background:currentColor}" + I + ".dn-icon-dot{border-radius:50%}" + I + ".dn-icon svg{display:block;width:100%;height:100%}" +
+      I + ".dn-icon-square,#dineably-notices .dn-icon-dot{background:currentColor}" + I + ".dn-icon-dot{border-radius:50%}" + I + ".dn-icon.dn-icon-in{display:inline-block;vertical-align:middle;margin-right:8px}" + I + ".dn-icon svg{display:block;width:100%;height:100%}" +
       I + ".dn-banner a{color:" + st.link + ";text-decoration:underline;font-weight:600}" +
       I + ".dn-x{flex:0 0 auto;box-sizing:border-box;min-width:44px;min-height:44px;margin:-8px -10px -8px 0;padding:0;border:0;background:transparent;color:inherit;font:inherit;font-size:24px;line-height:1;cursor:pointer}" +
       I + ".dn-x.dn-x-text{font-size:14px;text-decoration:underline;padding:0 10px}" +
       I + ".dn-hold{visibility:hidden}" +
       B + "{position:fixed;top:0;right:0;bottom:0;left:0;z-index:" + (z + 10) + ";display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box;background:rgba(0,0,0,.55);overflow:auto}" +
       "@media (prefers-reduced-motion:no-preference){" + B + "{animation:dn-fade .18s ease-out}}@keyframes dn-fade{from{opacity:0}to{opacity:1}}" +
-      B + ".dn-dialog{position:relative;box-sizing:border-box;width:100%;max-width:480px;max-height:calc(100vh - 32px);overflow:auto;margin:auto;padding:24px 20px 20px;border-radius:12px;background:" + st.pbg + ";color:" + st.pfg + ";font:16px/1.5 " + SYSTEM_FONT + ";text-align:left;box-shadow:0 12px 40px rgba(0,0,0,.35)}" +
+      B + ".dn-dialog{outline:none;position:relative;box-sizing:border-box;width:100%;max-width:480px;max-height:calc(100vh - 32px);overflow:auto;margin:auto;padding:24px 20px 20px;border-radius:12px;background:" + st.pbg + ";color:" + st.pfg + ";font:16px/1.5 " + SYSTEM_FONT + ";text-align:left;box-shadow:0 12px 40px rgba(0,0,0,.35)}" +
       B + ".dn-dialog *{box-sizing:border-box}" +
       B + ".dn-close{display:block;min-width:44px;min-height:44px;margin:-12px -8px 4px auto;padding:0 12px;border:0;border-radius:8px;background:transparent;color:" + st.pfg + ";font:600 16px/1 system-ui,sans-serif;cursor:pointer;text-decoration:underline}" +
       B + ".dn-title{margin:0 0 8px;font-size:22px;line-height:1.25;font-weight:700;color:" + st.pfg + "}" +
@@ -872,7 +934,7 @@ function main() {
       B + ".dn-cta.dn-cta-link{display:inline-flex;justify-content:flex-start;padding:10px 0;background:transparent;color:inherit;border-radius:0;text-decoration:underline}" +
       B + ".dn-cta.dn-cta-link::after{content:\"\\2192\";margin-left:6px;display:inline-block;text-decoration:none}" +
       B + ".dn-footer.dn-footer-row{display:flex;align-items:center;justify-content:space-between;gap:12px}" +
-      B + ".dn-footer-row .dn-text2{margin:0;flex:1 1 auto;min-width:0}" + B + ".dn-footer-row .dn-cta{flex:0 0 auto;display:inline-flex}" +
+      B + ".dn-footer-row .dn-foot-words{flex:1 1 auto;min-width:0}" + B + ".dn-foot-words .dn-text,.dn-popup-backdrop .dn-foot-words .dn-text2{margin:0}" + B + ".dn-foot-words .dn-text + .dn-text2{margin-top:4px}" + B + ".dn-footer-row .dn-cta{flex:0 0 auto;display:inline-flex}" +
       B + ".dn-footer .dn-text2:last-child{margin-bottom:0}" +
       ".dn-popup-backdrop.dn-has-hint{flex-direction:column}" + ".dn-popup-backdrop.dn-has-hint .dn-dialog{margin:auto auto 0}" +
       B + ".dn-hint{margin:12px auto auto;padding:0 8px;max-width:480px;text-align:center;font-size:13px;line-height:1.4;color:rgba(255,255,255,.85);cursor:default}" +
@@ -970,8 +1032,10 @@ function main() {
     var b = el("div", "dn-banner dn-v-" + r.id + (typeof L.class === "string" && CLS.test(L.class) ? " dn-site-" + L.class : ""));
     b.setAttribute("role", "region"); b.setAttribute("aria-label", r.label || "Notice"); attrs(b, r);
     var ic = L.icon ? iconEl(L.icon) : null;
-    if (ic) b.appendChild(ic);
+    var inl = L.align === "center" || (L.align === undefined && r.placement !== "bottom");
+    if (ic && !inl) b.appendChild(ic);
     var body = el("div", "dn-body"), gapMode = !!(r.label && (L.label_style || L.label_gap));
+    if (ic && inl) { ic.className += " dn-icon-in"; body.appendChild(ic); }
     if (r.label) { body.appendChild(el("strong", "dn-label", r.label)); if (!gapMode) body.appendChild(d.createTextNode(" ")); }
     body.appendChild(el("span", "dn-text", r.text));
     if (r.text2) { body.appendChild(d.createTextNode(" ")); body.appendChild(el("span", "dn-text2", r.text2)); }
@@ -996,13 +1060,13 @@ function main() {
     }
     ensureRoot();
     topEl.textContent = ""; botEl.textContent = "";
-    topEl.className = "dn-top dn-hold";
-    list.forEach(function (r) { (r.placement === "bottom" ? botEl : topEl).appendChild(bannerEl(r)); });
     var lk = function (r) { return (looks[r.id] || {}).look || {}; };
     var tops = list.filter(function (r) { return r.placement !== "bottom"; }), bots = list.filter(function (r) { return r.placement === "bottom"; });
     var isStatic = tops.length > 0 && tops.every(function (r) { return lk(r).position === "static"; });
+    topEl.className = "dn-top dn-hold" + (isStatic ? " dn-static" : "");
+    list.forEach(function (r) { (r.placement === "bottom" ? botEl : topEl).appendChild(bannerEl(r)); });
     var wide = bots.some(function (r) { var l = lk(r); return l.max_width || l.max_width_desktop || l.card_position; });
-    var carrier = bots.filter(function (r) { var l = lk(r); return isInt(l.inset) || isInt(l.inset_desktop) || l.safe_area === true; })[0];
+    var carrier = bots.filter(function (r) { var l = lk(r); return typeof l.inset === "number" || typeof l.inset_desktop === "number" || l.safe_area === true; })[0];
     botEl.className = "dn-bot" + (wide ? " dn-wide" : "") + (carrier && ID_OK.test(carrier.id) ? " dn-b-" + carrier.id : "");
     setOffset();                                   // measured while hidden, then shown in the same frame
     topEl.className = "dn-top" + (isStatic ? " dn-static" : "");
@@ -1030,6 +1094,7 @@ function main() {
       if (e.key !== "Tab") return;
       var f = focusables(popup.dlg), first = f[0], last = f[f.length - 1], a = d.activeElement;
       if (!f.length) { e.preventDefault(); return; }
+      if (a === popup.dlg && e.shiftKey) { e.preventDefault(); last.focus(); return; }
       if (!popup.dlg.contains(a)) { e.preventDefault(); first.focus(); }
       else if (e.shiftKey && a === first) { e.preventDefault(); last.focus(); }
       else if (!e.shiftKey && a === last) { e.preventDefault(); first.focus(); }
@@ -1042,7 +1107,7 @@ function main() {
     var bd = el("div", "dn-popup-backdrop dn-v-" + r.id + (pc ? " dn-site-" + pc + "-backdrop" : "") + (r.hint ? " dn-has-hint" : ""));
     var center = en(P.align, ["left", "center"]) === "center";
     var dlg = el("div", "dn-dialog" + (center ? " dn-center" : "") + (pc ? " dn-site-" + pc : "")), tid = "dn-title-" + r.id;
-    dlg.setAttribute("role", "dialog"); dlg.setAttribute("aria-modal", "true"); dlg.setAttribute("aria-labelledby", tid); attrs(dlg, r);
+    dlg.setAttribute("role", "dialog"); dlg.setAttribute("tabindex", "-1"); dlg.setAttribute("aria-modal", "true"); dlg.setAttribute("aria-labelledby", tid); attrs(dlg, r);
     var cs = en(P.close_style, ["text", "x-inside", "x-box", "x-outside"]) || "text", xs = cs !== "text";
     var x = el("button", "dn-close dn-close-" + cs, xs ? "×" : "Close"); x.type = "button";
     if (xs) x.setAttribute("aria-label", "Close");
@@ -1064,9 +1129,14 @@ function main() {
       });
       dlg.appendChild(ls);
     } else if (typeof r.text === "string") dlg.appendChild(el("p", "dn-text", r.text));
-    var rowF = P.footer_layout === "row", ruleF = isObj(P.footer_rule);
-    var foot = (rowF || ruleF) && (r.text2 || r.cta) ? el("div", "dn-footer" + (rowF ? " dn-footer-row" : "")) : dlg;
-    if (r.text2) foot.appendChild(el("p", "dn-text2", r.text2));
+    var rowF = P.footer_layout === "row", ruleF = isObj(P.footer_rule), rowText = rowF && !(Array.isArray(r.lines) && r.lines.length) && typeof r.text === "string";
+    var foot = (rowF || ruleF) && (r.text2 || r.cta || rowText) ? el("div", "dn-footer" + (rowF ? " dn-footer-row" : "")) : dlg;
+    if (rowF && foot !== dlg) {
+      var words = el("div", "dn-foot-words");
+      if (rowText) words.appendChild(dlg.lastChild);
+      if (r.text2) words.appendChild(el("p", "dn-text2", r.text2));
+      if (words.firstChild) foot.appendChild(words);
+    } else if (r.text2) foot.appendChild(el("p", "dn-text2", r.text2));
     if (r.cta) {
       var ca = link(r.cta, "dn-cta" + (P.cta_style === "link-arrow" ? " dn-cta-link" : ""));
       if (P.cta_closes === true) ca.addEventListener("click", guard(function () { closePopup(); }));
@@ -1086,7 +1156,7 @@ function main() {
     bd.addEventListener("mousedown", function (e) { popup && (popup.down = !dlg.contains(e.target)); });
     bd.addEventListener("click", guard(function (e) { if (popup && !dlg.contains(e.target) && popup.down !== false) closePopup(); }));
     d.addEventListener("keydown", onKey, true); d.addEventListener("focusin", onFocusIn, true);
-    x.focus();
+    try { dlg.focus({ preventScroll: true }); } catch (e) { dlg.focus(); }   // the dialog itself, not the close button: no focus ring on open
     popupDone = true;
     flagSet(r.dismiss, "dn:v1:seen:" + r.id + ":" + r.hash);
     send(r);
@@ -1110,7 +1180,50 @@ function main() {
       syncActive();
     }
   }
-  function currentList() { return previewAt(cfg, preview, pacificNow(new Date()), w.location.pathname); }
+  function currentList(noHide) {
+    var now = pacificNow(new Date()), path = w.location.pathname;
+    if (!noHide && hide.doc) { try { return previewAt(cfg, preview, now, path, hide.doc); } catch (e) { log(e); } }
+    return previewAt(cfg, preview, now, path);
+  }
+  // ---- emergency hide switch (1.2.0): a fixed file that can only REMOVE notices that are due; any failure means "show as scheduled" ----
+  function fetchHide(done) {
+    hide.busy = true;
+    var finished = false, ctl = null, t = null;
+    function settle(doc, why) {
+      if (finished) return;
+      finished = true;
+      try { clearTimeout(t); } catch (e) { /* none */ }
+      hide.busy = false;
+      try {
+        if (doc) {
+          hide.state = "ok"; hide.doc = doc;
+          hide.updated = typeof doc.updated === "string" && /^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(doc.updated) ? doc.updated : null;
+        } else { hide.state = "failed"; hide.doc = null; hide.updated = null; }
+        log("hide file: " + hide.state + (why && !doc ? " (" + (why && why.message ? why.message : why) + ")" : ""));
+      } catch (e) { hide.state = "failed"; hide.doc = null; }
+      try { done(); } catch (e) { log(e); }
+    }
+    try {
+      if (typeof w.fetch !== "function") { settle(null, "no fetch"); return; }
+      ctl = w.AbortController ? new w.AbortController() : null;
+      t = setTimeout(function () { try { if (ctl) ctl.abort(); } catch (e) { /* none */ } settle(null, "timeout"); }, 2000);
+      w.fetch(HIDE_URL, { cache: "no-cache", credentials: "omit", mode: "cors", signal: ctl ? ctl.signal : undefined }).then(function (r) {
+        if (r.status !== 200) throw new Error("status " + r.status);
+        return r.text();
+      }).then(function (txt) {
+        if (finished) return;
+        if (typeof txt !== "string" || txt.length > 65536) throw new Error("too big");
+        var doc = JSON.parse(txt);
+        if (!validateHideList(doc).ok) throw new Error("bad file");
+        settle(doc);
+      }).catch(function (e) { settle(null, e); });
+    } catch (e) { settle(null, e); }
+  }
+  function setHidden(ids) {
+    hide.hidden = ids;
+    try { if (ids.length) de.setAttribute("data-dn-hidden", ids.join(" ")); else de.removeAttribute("data-dn-hidden"); } catch (e) { /* none */ }
+    if (ids.length) log("hidden by the hide file: " + ids.join(" "));
+  }
   function considerPopup(r, why) {
     if (popup && why === "path" && (!r || r.id !== popup.r.id)) { closePopup(); return; }
     if (popupDone) return;
@@ -1138,12 +1251,32 @@ function main() {
   }
 
   function evaluate(why) {
-    var list = currentList();
+    var raw = currentList(true);
+    if (raw.length && (hide.state === "unused" || hide.state === "pending")) {
+      // something is due and no hide result exists yet: start one fetch, draw nothing until it settles (at most 2 s)
+      if (!waitWhy || waitWhy === "timer") waitWhy = why;
+      if (!hide.busy) {
+        hide.state = "pending";
+        fetchHide(guard(function () { var wy = waitWhy; waitWhy = null; evaluate(wy || "first"); }));
+      }
+      return;
+    }
+    var list = currentList(false), ids = [];
+    if (hide.doc) {
+      var shownIds = list.map(function (r) { return r.id; });
+      ids = raw.map(function (r) { return r.id; }).filter(function (id) { return shownIds.indexOf(id) < 0; });
+    }
+    setHidden(ids);
     var banners = list.filter(function (r) { return r.kind === "banner" && !flagGet(r.dismiss, closedKey(r)); });
     var pop = list.filter(function (r) { return r.kind === "popup"; })[0] || null;
     drawBanners(banners);
+    if (popup && ids.indexOf(popup.r.id) >= 0) closePopup();   // hidden while open: close, set no flag
     if (why !== "timer" && why !== "close") considerPopup(pop, why);
     syncActive();
+  }
+  function tick() {
+    if (currentList(true).length && !hide.busy && hide.state !== "pending") fetchHide(guard(function () { evaluate("timer"); }));
+    else evaluate("timer");
   }
 
   function begin() {
@@ -1152,13 +1285,14 @@ function main() {
     var api = Object.freeze({
       version: VERSION, site: site, config: cfg,
       active: function () { var o = []; try { Array.prototype.forEach.call(d.querySelectorAll("[data-dn-id]"), function (e) { o.push({ id: e.getAttribute("data-dn-id"), kind: e.getAttribute("data-dn-kind"), hash: e.getAttribute("data-dn-hash") }); }); } catch (e) { /* none */ } return o; },
-      schedule: Object.freeze({ SCHEMA: SCHEMA, VERSION: VERSION, TZ: TZ, pacificNow: pacificNow, windowOf: windowOf, validateConfig: validateConfig, resolveText: resolveText, activeAt: activeAt, explainAt: explainAt, calendar: calendar, parsePreview: parsePreview, previewAt: previewAt, matchPage: matchPage, normalizeText: normalizeText, fnv1a: fnv1a, noticeHash: noticeHash, pingPayload: pingPayload }),
+      hideStatus: function () { return { state: hide.state, hidden: hide.hidden.slice(), updated: hide.updated }; },
+      schedule: Object.freeze({ HIDE_SCHEMA: HIDE_SCHEMA, validateHideList: validateHideList, applyHide: applyHide, SCHEMA: SCHEMA, VERSION: VERSION, TZ: TZ, pacificNow: pacificNow, windowOf: windowOf, validateConfig: validateConfig, resolveText: resolveText, activeAt: activeAt, explainAt: explainAt, calendar: calendar, parsePreview: parsePreview, previewAt: previewAt, matchPage: matchPage, normalizeText: normalizeText, fnv1a: fnv1a, noticeHash: noticeHash, pingPayload: pingPayload }),
     });
     w.DineablyNotices = api;
     var lastPath = w.location.pathname;
     var onPath = guard(function () { var p = w.location.pathname; if (p !== lastPath) { lastPath = p; evaluate("path"); } });
     evaluate("first");
-    timers.push(setInterval(guard(function () { evaluate("timer"); }), 60000));
+    timers.push(setInterval(guard(tick), 60000));
     timers.push(setInterval(guard(function () { if (root && !root.isConnected && curSig) { ensureRoot(); } if (popup && !popup.backdrop.isConnected) closePopup(); onPath(); }), 1000));
     w.addEventListener("popstate", onPath);
     d.addEventListener("visibilitychange", guard(syncActive));

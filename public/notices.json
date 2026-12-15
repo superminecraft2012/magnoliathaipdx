@@ -2,7 +2,7 @@
   "schema": "dineably-notices/1",
   "site": "magnolia-thai-pdx",
   "tz": "America/Los_Angeles",
-  "component": "1.1.0",
+  "component": "1.2.0",
   "restaurant": "magnolia-thai",
   "style": {
     "bg": "#d4a857",

@@ -86,7 +86,7 @@ export const metadata: Metadata = {
       'Authentic, family-owned Thai restaurant in Milwaukie, Oregon. Traditional recipes, fresh local ingredients.',
     images: ['/images/og-magnolia-thai.jpg'],
   },
-  other: { 'dineably-notices': '1.1.0' },
+  other: { 'dineably-notices': '1.2.0' },
   robots: {
     index: true,
     follow: true,
@@ -108,7 +108,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Script
           strategy="afterInteractive"
           data-site="magnolia-thai-pdx"
-          src="/dineably/notices-1.1.0.js"
+          src="/dineably/notices-1.2.0.js"
         />
         <Script
           strategy="afterInteractive"
