@@ -3,7 +3,6 @@ import { Cinzel, Lato } from 'next/font/google'
 import Script from 'next/script'
 import './globals.css'
 import { SITE_ORIGIN } from '@/lib/site'
-import ClosedJuly4Popup from '@/components/ClosedJuly4Popup'
 
 const cinzel = Cinzel({
   subsets: ['latin'],
@@ -87,6 +86,7 @@ export const metadata: Metadata = {
       'Authentic, family-owned Thai restaurant in Milwaukie, Oregon. Traditional recipes, fresh local ingredients.',
     images: ['/images/og-magnolia-thai.jpg'],
   },
+  other: { 'dineably-notices': '1.1.0' },
   robots: {
     index: true,
     follow: true,
@@ -105,7 +105,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en" className={`${cinzel.variable} ${lato.variable}`}>
       <body className="antialiased">
         {children}
-        <ClosedJuly4Popup />
+        <Script
+          strategy="afterInteractive"
+          data-site="magnolia-thai-pdx"
+          src="/dineably/notices-1.1.0.js"
+        />
         <Script
           strategy="afterInteractive"
           data-site="magnolia-thai-pdx"

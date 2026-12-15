@@ -103,6 +103,8 @@
       body only needs a floor.
     */
     min-height: 100dvh;
+    /* Room for the fixed notice bar; the shared script sets --notice-h (0px when no bar shows). */
+    padding-top: var(--notice-h, 0px);
   }
 
   /* Nothing may render wider than its column. */

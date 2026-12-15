@@ -39,7 +39,10 @@ export function Breadcrumbs({ trail }: { trail: { name: string; href: string }[]
 
 export function LandingHeader() {
   return (
-    <header className="border-b border-gold-muted bg-bg-primary/95 sticky top-0 z-40 backdrop-blur-sm">
+    <header
+      className="border-b border-gold-muted bg-bg-primary/95 sticky z-40 backdrop-blur-sm"
+      style={{ top: 'var(--notice-h, 0px)' }}
+    >
       <div className="max-w-4xl mx-auto px-4 sm:px-8 min-h-[56px] sm:min-h-[64px] flex items-center justify-between gap-3">
         <Link
           href="/"

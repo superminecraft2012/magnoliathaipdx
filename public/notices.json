@@ -1,0 +1,59 @@
+{
+  "schema": "dineably-notices/1",
+  "site": "magnolia-thai-pdx",
+  "tz": "America/Los_Angeles",
+  "component": "1.1.0",
+  "restaurant": "magnolia-thai",
+  "style": {
+    "bg": "#d4a857",
+    "fg": "#1a1a1a",
+    "link": "#1a1a1a",
+    "z": 90,
+    "font": "var(--font-playfair)",
+    "font_generic": "serif",
+    "font_size": 13,
+    "font_size_desktop": 14,
+    "font_weight": 700,
+    "text_transform": "uppercase",
+    "letter_spacing": 0.12,
+    "line_height": 1.4,
+    "padding": [
+      10,
+      16
+    ],
+    "padding_desktop": [
+      11,
+      24
+    ],
+    "align": "center",
+    "accent": {
+      "side": "bottom",
+      "width": 2,
+      "color": "#8f6d24"
+    },
+    "enter": "slide-down",
+    "enter_ms": 300,
+    "enter_easing": "expo-out",
+    "enter_distance": 16,
+    "shadow": "none",
+    "text_wrap": "balance"
+  },
+  "notices": [
+    {
+      "id": "christmas-2026",
+      "kind": "banner",
+      "ref": "holiday:christmas-2026/magnolia-thai",
+      "start": "2026-12-24",
+      "end": "2026-12-25",
+      "text": {
+        "2026-12-24": "Open regular hours today. Merry Christmas Eve!",
+        "2026-12-25": "Open regular hours today. Merry Christmas!"
+      },
+      "pages": [
+        "*"
+      ],
+      "placement": "top",
+      "dismissible": false
+    }
+  ]
+}

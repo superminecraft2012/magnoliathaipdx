@@ -16,7 +16,7 @@ export default function HomeSection({ onTabChange }: Props) {
   return (
     <section
       className="flex flex-col overflow-hidden"
-      style={{ height: 'calc(100dvh - 73px)' }}
+      style={{ height: 'calc(100dvh - 73px - var(--notice-h, 0px))' }}
       aria-label="Magnolia Thai Restaurant — Welcome"
     >
 

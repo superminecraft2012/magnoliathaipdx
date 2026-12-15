@@ -69,7 +69,7 @@ export default function LocationSection({ onTabChange }: Props) {
   return (
     <section
       className="flex flex-col lg:flex-row bg-bg-primary"
-      style={{ minHeight: 'calc(100dvh - 73px)' }}
+      style={{ minHeight: 'calc(100dvh - 73px - var(--notice-h, 0px))' }}
       aria-label="Magnolia Thai Restaurant contact, ordering, and location"
     >
 

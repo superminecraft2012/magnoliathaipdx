@@ -74,7 +74,10 @@ export default function TabsClient() {
   }, [])
 
   return (
-    <div className="h-[100dvh] flex flex-col overflow-hidden bg-bg-primary">
+    <div
+      className="flex flex-col overflow-hidden bg-bg-primary"
+      style={{ height: 'calc(100dvh - var(--notice-h, 0px))' }}
+    >
 
       {/* ── Splash screen ── */}
       {splashVisible && (
